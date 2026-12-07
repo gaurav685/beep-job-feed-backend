@@ -26,9 +26,7 @@ def handle_request(method, raw_path):
         return 405, {"error": "method not allowed"}, {"Allow": "GET, HEAD"}
 
     parts = urlsplit(raw_path)
-    path = parts.path
-    if path != "/" and path.endswith("/"):
-        path = path[:-1]
+    path = parts.path.rstrip("/") or "/"
     params = parse_qs(parts.query, keep_blank_values=True)
 
     def first(name):
@@ -38,7 +36,7 @@ def handle_request(method, raw_path):
     if path == "/health":
         return 200, {"status": "ok", "jobs_loaded": len(JOBS)}, {}
 
-    if path == "":
+    if path == "/":
         return 200, {
             "service": "beep-job-feed-backend",
             "endpoints": {"/health": "service status", "/jobs": "?city=&q=&fresher_only=true"},
@@ -100,9 +98,6 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_OPTIONS(self):
         self._respond(send_body=True)
-
-    def log_message(self, format, *args):
-        pass
 
 
 def main():

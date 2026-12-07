@@ -152,6 +152,24 @@ def test_handle_request_unknown_param_is_ignored():
     assert all(j["city"] == "Pune" for j in body)
 
 
+def test_handle_request_root_path():
+    status, body, _ = handle_request("GET", "/")
+    assert status == 200
+    assert body["service"] == "beep-job-feed-backend"
+
+
+def test_handle_request_empty_path_same_as_root():
+    status, body, _ = handle_request("GET", "")
+    assert status == 200
+    assert body["service"] == "beep-job-feed-backend"
+
+
+def test_handle_request_health_trailing_slash():
+    status, body, _ = handle_request("GET", "/health/")
+    assert status == 200
+    assert body["status"] == "ok"
+
+
 # ---- real socket ----
 
 def test_live_server_get_jobs():
@@ -167,6 +185,23 @@ def test_live_server_get_jobs():
             data = json.loads(resp.read().decode("utf-8"))
             assert isinstance(data, list)
             assert all(j["city"] == "Pune" for j in data)
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+def test_live_server_head_jobs_empty_body():
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        port = server.server_address[1]
+        url = f"http://127.0.0.1:{port}/jobs?city=Pune"
+        req = urllib.request.Request(url, method="HEAD")
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            assert resp.status == 200
+            assert resp.headers["Content-Type"] == "application/json; charset=utf-8"
+            assert resp.read() == b""
     finally:
         server.shutdown()
         server.server_close()
