@@ -1,11 +1,14 @@
 """Tiny job feed for freshers. Read data/jobs.json, clean it, and filter it."""
 import json, re
+from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
 
 CITY_ALIASES = {"bangalore": "Bengaluru", "gurgaon": "Gurugram", "delhi": "New Delhi", "navi mumbai": "Mumbai"}
 
-def load(path="data/jobs.json"):
-    with open(path) as f:
+DATA_PATH = Path(__file__).resolve().parent.parent / "data" / "jobs.json"
+
+def load(path=DATA_PATH):
+    with open(path, encoding="utf-8") as f:
         return json.load(f)
 
 def normalize_city(city):
@@ -62,3 +65,25 @@ def dedupe(jobs):
 
 def fresher_feed(jobs):
     return [dict(j, city=normalize_city(j["city"])) for j in dedupe(jobs) if is_fresher(j)]
+
+def search(jobs, city=None, role_contains=None, fresher_only=True):
+    """Filter deduped jobs by city (alias/case-insensitive) and title substring
+    (case-insensitive). Returns new dicts, sorted newest posted_on first."""
+    base = dedupe(jobs)
+    if fresher_only:
+        base = [j for j in base if is_fresher(j)]
+    results = [dict(j, city=normalize_city(j["city"])) for j in base]
+
+    city = city.strip() if city else city
+    if city:
+        target = normalize_city(city).casefold()
+        results = [j for j in results if j["city"].casefold() == target]
+
+    role_contains = role_contains.strip() if role_contains else role_contains
+    if role_contains:
+        needle = re.sub(r"\s+", " ", role_contains).casefold()
+        results = [j for j in results
+                   if needle in re.sub(r"\s+", " ", j["title"]).casefold()]
+
+    # Python's sort is stable, so same-date posts keep their current (input) order.
+    return sorted(results, key=lambda j: j.get("posted_on") or "", reverse=True)
