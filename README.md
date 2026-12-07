@@ -69,7 +69,9 @@ Runtime Python 3 (pinned via `.python-version`), build `pip install -r requireme
 
 ## Live URL
 
-Live API: _to be added after deployment_
+Live API: https://beep-job-feed-backend-c9lw.onrender.com
+Example: https://beep-job-feed-backend-c9lw.onrender.com/jobs?city=Pune&q=analyst
+Hosted on Render's free plan; the first request after idle can take ~30-60 s.
 
 ## Project layout
 
