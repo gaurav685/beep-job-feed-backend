@@ -60,6 +60,13 @@ jobs = load()
 results = search(jobs, city="Pune", role_contains="analyst", fresher_only=True)
 ```
 
+## Deploy (Render)
+
+Runtime Python 3 (pinned via `.python-version`), build `pip install -r requirements.txt`, start `python app.py`, health check `/health`, plan Free.
+
+- `render.yaml` is included, so this can be deployed as a Blueprint.
+- Free instances sleep after inactivity, so the first request can take ~30-60 s.
+
 ## Live URL
 
 Live API: _to be added after deployment_
