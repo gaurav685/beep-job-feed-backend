@@ -1,4 +1,4 @@
-# job-feed-backend
+# beep-job-feed-backend
 
 Backend track of the BEEP job-feed hiring task. Started from the `job-feed-starter` practice repo.
 
